@@ -1,0 +1,103 @@
+# Linux: The Complete Reference — 2026 Edition
+# Docker Compose Lab Environment
+#
+# Usage:
+#   docker compose up -d        — Start all containers
+#   docker compose exec ubuntu bash
+#   docker compose exec rocky bash
+#   docker compose down         — Stop and remove
+
+services:
+
+  # Ubuntu 24.04 — Primary workstation
+  ubuntu:
+    image: ubuntu:24.04
+    container_name: lcr-ubuntu
+    hostname: ubuntu-lab
+    stdin_open: true
+    tty: true
+    command: /bin/bash -c "apt-get update && apt-get install -y curl wget git vim htop tree net-tools iproute2 && sleep infinity"
+    networks:
+      labnet:
+        ipv4_address: 172.20.0.11
+    volumes:
+      - ../chapters:/opt/chapters:ro
+
+  # Rocky Linux 9 — Enterprise Linux
+  rocky:
+    image: rockylinux:9
+    container_name: lcr-rocky
+    hostname: rocky-lab
+    stdin_open: true
+    tty: true
+    command: /bin/bash -c "dnf install -y curl wget git vim htop tree net-tools iproute && sleep infinity"
+    networks:
+      labnet:
+        ipv4_address: 172.20.0.12
+    volumes:
+      - ../chapters:/opt/chapters:ro
+
+  # Alpine — Minimal Linux
+  alpine:
+    image: alpine:3.19
+    container_name: lcr-alpine
+    hostname: alpine-lab
+    stdin_open: true
+    tty: true
+    command: /bin/sh -c "apk add --no-cache bash curl wget git vim htop tree && sleep infinity"
+    networks:
+      labnet:
+        ipv4_address: 172.20.0.13
+
+  # Nginx — Web server labs (Chapter 55)
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: lcr-nginx
+    hostname: nginx-lab
+    ports:
+      - "8080:80"
+      - "8443:443"
+    networks:
+      labnet:
+        ipv4_address: 172.20.0.20
+    volumes:
+      - nginx-html:/usr/share/nginx/html
+
+  # PostgreSQL — Database labs (Chapter 56)
+  postgres:
+    image: postgres:16-alpine
+    container_name: lcr-postgres
+    hostname: postgres-lab
+    environment:
+      POSTGRES_USER: labuser
+      POSTGRES_PASSWORD: labpass
+      POSTGRES_DB: labdb
+    ports:
+      - "5432:5432"
+    networks:
+      labnet:
+        ipv4_address: 172.20.0.30
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # Redis — Caching example
+  redis:
+    image: redis:7-alpine
+    container_name: lcr-redis
+    hostname: redis-lab
+    ports:
+      - "6379:6379"
+    networks:
+      labnet:
+        ipv4_address: 172.20.0.31
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+
+volumes:
+  nginx-html:
+  pgdata:

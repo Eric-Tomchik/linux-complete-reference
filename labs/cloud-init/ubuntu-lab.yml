@@ -1,0 +1,40 @@
+#cloud-config
+# Linux: The Complete Reference — 2026 Edition
+# Cloud-init configuration for Ubuntu lab instances
+#
+# Usage (AWS):
+#   aws ec2 run-instances --user-data file://ubuntu-lab.yml ...
+# Usage (GCP):
+#   gcloud compute instances create lab --metadata-from-file user-data=ubuntu-lab.yml
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - build-essential
+  - curl
+  - wget
+  - git
+  - vim
+  - htop
+  - tree
+  - net-tools
+  - lsof
+  - strace
+  - tcpdump
+  - nmap
+  - jq
+  - tmux
+  - python3
+  - python3-pip
+  - docker.io
+  - docker-compose-v2
+
+runcmd:
+  - systemctl enable docker
+  - systemctl start docker
+  - usermod -aG docker ubuntu
+  - git clone https://github.com/Eric-Tomchik/linux-complete-reference.git /opt/linux-complete-reference
+  - echo "Lab environment ready!" > /etc/motd
+
+final_message: "Linux Complete Reference lab instance ready after $UPTIME seconds"

@@ -1,0 +1,103 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+#
+# Linux: The Complete Reference — 2026 Edition
+# Multi-VM Lab Environment
+#
+# Usage:
+#   vagrant up              — Start all VMs
+#   vagrant up node1        — Start only node1
+#   vagrant ssh node1       — Connect to node1
+#   vagrant halt            — Stop all VMs
+#   vagrant destroy -f      — Delete all VMs
+#
+# Requirements:
+#   - Vagrant 2.4+
+#   - VirtualBox 7.0+ (or libvirt)
+
+Vagrant.configure("2") do |config|
+
+  # ── Common Settings ──
+  config.vm.provider "virtualbox" do |vb|
+    vb.linked_clone = true
+  end
+
+  # Disable default synced folder (use rsync if needed)
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  # ── Node 1: Ubuntu 24.04 (Primary Workstation) ──
+  config.vm.define "node1", primary: true do |node|
+    node.vm.box = "ubuntu/noble64"
+    node.vm.hostname = "node1"
+    node.vm.network "private_network", ip: "192.168.56.11"
+    node.vm.provider "virtualbox" do |vb|
+      vb.name = "lcr-node1-ubuntu"
+      vb.memory = 2048
+      vb.cpus = 2
+    end
+    node.vm.provision "shell", inline: <<-SHELL
+      apt-get update
+      apt-get install -y build-essential curl wget git vim htop tree \
+        net-tools lsof strace tcpdump nmap nfs-common samba-client \
+        python3 python3-pip ansible
+      echo "node1 ready — Ubuntu 24.04"
+    SHELL
+  end
+
+  # ── Node 2: Rocky Linux 9 (Enterprise/RHEL Labs) ──
+  config.vm.define "node2" do |node|
+    node.vm.box = "rockylinux/9"
+    node.vm.hostname = "node2"
+    node.vm.network "private_network", ip: "192.168.56.12"
+    node.vm.provider "virtualbox" do |vb|
+      vb.name = "lcr-node2-rocky"
+      vb.memory = 2048
+      vb.cpus = 2
+    end
+    node.vm.provision "shell", inline: <<-SHELL
+      dnf install -y epel-release
+      dnf install -y @development curl wget git vim htop tree \
+        net-tools lsof strace tcpdump nmap nfs-utils samba-client \
+        python3 python3-pip ansible-core
+      echo "node2 ready — Rocky Linux 9"
+    SHELL
+  end
+
+  # ── Node 3: Debian 12 (Server Labs, Networking) ──
+  config.vm.define "node3" do |node|
+    node.vm.box = "debian/bookworm64"
+    node.vm.hostname = "node3"
+    node.vm.network "private_network", ip: "192.168.56.13"
+    node.vm.provider "virtualbox" do |vb|
+      vb.name = "lcr-node3-debian"
+      vb.memory = 1024
+      vb.cpus = 1
+    end
+    node.vm.provision "shell", inline: <<-SHELL
+      apt-get update
+      apt-get install -y build-essential curl wget git vim htop tree \
+        net-tools lsof strace tcpdump nmap dnsutils bind9 isc-dhcp-server \
+        nfs-kernel-server samba
+      echo "node3 ready — Debian 12"
+    SHELL
+  end
+
+  # ── Node 4: Fedora 41 (Cutting-Edge, Btrfs) ──
+  config.vm.define "node4" do |node|
+    node.vm.box = "fedora/41-cloud-base"
+    node.vm.hostname = "node4"
+    node.vm.network "private_network", ip: "192.168.56.14"
+    node.vm.provider "virtualbox" do |vb|
+      vb.name = "lcr-node4-fedora"
+      vb.memory = 2048
+      vb.cpus = 2
+    end
+    node.vm.provision "shell", inline: <<-SHELL
+      dnf install -y @development-tools curl wget git vim htop tree \
+        net-tools lsof strace tcpdump nmap btrfs-progs podman \
+        buildah skopeo
+      echo "node4 ready — Fedora 41"
+    SHELL
+  end
+
+end

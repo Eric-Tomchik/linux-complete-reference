@@ -1,0 +1,26 @@
+# Vagrant
+.vagrant/
+*.box
+
+# Docker
+docker-compose.override.yml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Secrets (never commit!)
+*.pem
+*.key
+id_rsa*
+.env
